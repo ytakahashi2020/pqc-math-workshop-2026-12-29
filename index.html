@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>【第1回】大人のための PQC 数学入門（2026-12-29）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{
+  --navy:#0f2b4f; --navy2:#1d4475; --ink:#1b1f24; --sub:#56606b; --line:#c9d1da;
+  --pale:#f3f6f9; --pale2:#e8eef5; --red:#b3261e; --gold:#9a7b2c; --green:#1f6f4a;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
+  --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  --math:"Times New Roman","STIX Two Text",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a2f36;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:#fff;display:none;overflow:hidden}
+.slide.cur{display:block}
+/* header / footer */
+.hd{position:absolute;left:0;right:0;top:0;height:132px;padding:0 96px;display:flex;flex-direction:column;justify-content:center;border-bottom:3px solid var(--navy)}
+.hd .chl{font-size:24px;color:var(--navy2);letter-spacing:.08em;font-weight:600}
+.hd h2{margin:4px 0 0;font-family:var(--mincho);font-size:50px;font-weight:700;color:var(--navy);letter-spacing:.02em}
+.hd::after{content:"";position:absolute;left:96px;bottom:-9px;width:160px;height:6px;background:var(--red)}
+.ft{position:absolute;left:96px;right:96px;bottom:28px;height:36px;display:flex;align-items:center;justify-content:space-between;font-size:20px;color:var(--sub);border-top:1px solid var(--line);padding-top:10px}
+.ft .prog{display:flex;gap:6px}
+.ft .prog i{display:block;width:56px;height:6px;background:var(--pale2);border-radius:3px}
+.ft .prog i.done{background:var(--navy2)} .ft .prog i.now{background:var(--red)}
+.body{position:absolute;left:96px;right:96px;top:176px;bottom:84px;font-size:36px;line-height:1.6}
+/* typography */
+p{margin:0 0 .5em}
+.lead{font-size:40px;font-weight:600;color:var(--navy)}
+.small{font-size:26px;color:var(--sub)}
+.tiny{font-size:21px;color:var(--sub);line-height:1.5}
+.src{position:absolute;left:0;right:0;bottom:0;font-size:20px;color:var(--sub);line-height:1.5}
+.m{font-family:var(--math);font-style:italic}
+.n{font-family:var(--math)}
+b.r,.r{color:var(--red)} .g{color:var(--green)} .nv{color:var(--navy)}
+.big{font-size:64px;font-weight:700}
+.huge{font-size:120px;font-weight:700;font-family:var(--math);color:var(--navy)}
+ul.l{margin:0;padding-left:1.1em} ul.l li{margin:.18em 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px}
+.center{text-align:center}
+/* boxes */
+.box{border:2px solid var(--line);border-left:10px solid var(--navy);background:#fff;padding:22px 30px;margin:0 0 24px;border-radius:2px}
+.box .t{display:inline-block;font-size:24px;font-weight:700;color:#fff;background:var(--navy);padding:2px 14px;margin-bottom:10px;letter-spacing:.08em}
+.box.def{border-left-color:var(--navy)}
+.box.ex{border-left-color:var(--gold)} .box.ex .t{background:var(--gold)}
+.box.pt{border-left-color:var(--red);background:#fdf6f5} .box.pt .t{background:var(--red)}
+.box.why{border-left-color:var(--green);background:#f3f9f6} .box.why .t{background:var(--green)}
+.box.note{border-left-color:var(--sub);background:var(--pale)} .box.note .t{background:var(--sub)}
+.eq{font-family:var(--math);font-size:56px;text-align:center;margin:18px 0;color:var(--ink)}
+.eq .j{font-family:var(--sans);font-size:32px;color:var(--sub)}
+.chip{display:inline-block;min-width:1.7em;padding:0 .35em;border:2px solid var(--navy2);border-radius:8px;text-align:center;font-family:var(--math);background:#fff}
+.chip.hl{background:var(--navy);color:#fff}
+.chip.red{border-color:var(--red);color:var(--red)}
+table.t1{border-collapse:collapse;font-size:32px;margin:0 auto}
+table.t1 td,table.t1 th{border:1px solid var(--line);padding:6px 18px;text-align:center}
+table.t1 th{background:var(--pale2);color:var(--navy);font-weight:700}
+/* fragments */
+.f{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+.f.on{opacity:1;transform:none}
+.f.fade{transform:none}
+.f.pop{transform:scale(.6)} .f.pop.on{transform:none}
+.dim{opacity:.35;transition:opacity .4s}
+/* cover & chapter */
+.cover{background:linear-gradient(180deg,#fff 0,#fff 66%,var(--pale) 66%)}
+.cover .band{position:absolute;left:0;top:0;bottom:0;width:36px;background:var(--navy)}
+.cover .band2{position:absolute;left:36px;top:0;bottom:0;width:8px;background:var(--red)}
+.cover .ser{position:absolute;left:150px;top:150px;font-size:34px;color:var(--navy2);letter-spacing:.12em;font-weight:600}
+.cover h1{position:absolute;left:150px;top:220px;margin:0;font-family:var(--mincho);font-size:110px;color:var(--navy);line-height:1.2}
+.cover .subt{position:absolute;left:150px;top:500px;font-size:44px;font-family:var(--mincho);color:var(--ink)}
+.cover .meta{position:absolute;left:150px;top:770px;font-size:32px;line-height:1.8;color:var(--ink)}
+.cover .seal{position:absolute;right:150px;top:160px;width:230px;height:230px;border:4px double var(--red);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--red);font-family:var(--mincho);transform:rotate(-8deg)}
+.cover .seal .a{font-size:30px}.cover .seal .b{font-size:64px;font-weight:700;line-height:1.1}
+.chap{background:var(--navy);color:#fff}
+.chap .no{position:absolute;left:150px;top:250px;font-size:44px;letter-spacing:.2em;color:#c8d4e3}
+.chap h1{position:absolute;left:150px;top:320px;margin:0;font-family:var(--mincho);font-size:110px}
+.chap .time{position:absolute;left:150px;top:500px;font-size:34px;color:#c8d4e3}
+.chap .goal{position:absolute;left:150px;right:150px;top:600px;font-size:36px;line-height:1.7;border-top:2px solid #6f89aa;padding-top:30px}
+.chap .bar{position:absolute;left:150px;top:230px;width:120px;height:6px;background:var(--red)}
+/* map of the three mysteries */
+.map{display:flex;gap:28px;justify-content:center;margin-top:10px}
+.map .q{flex:1;border:3px solid var(--line);border-radius:8px;padding:22px 26px;background:#fff;position:relative}
+.map .q .k{font-size:26px;color:var(--sub)} .map .q .v{font-size:38px;font-weight:700;color:var(--navy)}
+.map .q.ok{border-color:var(--green);background:#f3f9f6}
+.map .q.ok::after{content:"解決";position:absolute;right:18px;top:14px;color:#fff;background:var(--green);font-size:22px;padding:2px 12px;border-radius:4px}
+.map .q.now{border-color:var(--red)}
+/* exercise */
+.exhead{display:flex;align-items:center;justify-content:space-between}
+.timer{font-family:var(--math);font-size:64px;color:var(--navy);border:3px solid var(--navy);border-radius:10px;padding:0 26px;cursor:pointer;user-select:none;background:#fff}
+.timer.run{color:var(--red);border-color:var(--red)}
+.timer.end{background:var(--red);color:#fff;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+ol.ex{list-style:none;margin:0;padding:0;font-size:34px;line-height:1.5}
+ol.ex li{display:grid;grid-template-columns:130px 110px 1fr;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+ol.ex .id{font-weight:700;color:var(--navy)}
+ol.ex .lv{font-size:22px;color:#fff;background:var(--navy2);border-radius:4px;text-align:center;padding:2px 0;width:90px}
+ol.ex .lv.l2{background:var(--gold)} ol.ex .lv.l3{background:var(--red)}
+ol.ex .a{grid-column:3;color:var(--red);font-weight:700}
+ol.ex .x{grid-column:3;font-size:27px;color:var(--sub);line-height:1.5}
+/* widgets */
+.bars{display:flex;align-items:flex-end;gap:16px;height:520px;padding:0 20px;border-bottom:3px solid var(--ink)}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars .b span.v{font-family:var(--math);font-size:28px;margin-bottom:6px;opacity:0;transition:opacity .3s .6s}
+.bars .b i{display:block;width:100%;background:var(--navy2);height:0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bars .b em{font-style:normal;font-family:var(--math);font-size:28px;margin-top:8px;position:absolute;transform:translateY(42px)}
+.bars .b.on i{height:var(--h)} .bars .b.on span.v{opacity:1}
+.bars .b.on.hl i{background:var(--red)}
+.grid17{display:grid;grid-template-columns:repeat(17,1fr);gap:8px}
+.grid17 div{border:2px solid var(--line);border-radius:6px;text-align:center;font-family:var(--math);font-size:34px;padding:10px 0;transition:all .4s}
+.grid17 div.c{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid17 div.x{opacity:.18}
+.grid17 div.win{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.15)}
+.dots{display:flex;gap:26px;flex-wrap:wrap}
+.grp{display:flex;gap:10px;padding:14px;border:3px dashed transparent;border-radius:14px;transition:border-color .4s}
+.grp.on{border-color:var(--navy2)}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--navy2)}
+.dot.rest{background:var(--red)}
+svg text{font-family:var(--math)}
+.mtab td{width:84px;height:62px;padding:0!important;font-family:var(--math)}
+.mtab td.one{background:var(--red);color:#fff;font-weight:700}
+.mtab td.lit{background:var(--pale2)}
+.steps .s{padding:6px 0}
+/* notes overlay */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(15,25,40,.94);color:#e8eef5;font-size:17px;line-height:1.6;padding:14px 26px;display:none;z-index:9;font-family:var(--sans)}
+#notes.show{display:block}
+#help{position:fixed;right:12px;top:10px;color:#9aa6b4;font-size:13px;z-index:9;font-family:var(--sans)}
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;transform:none!important;width:auto;height:auto}
+  .slide{display:block!important;position:relative;width:1920px;height:1080px;page-break-after:always;zoom:.5}
+  .f{opacity:1!important;transform:none!important}
+  .bars .b i{height:var(--h)!important}.bars .b span.v{opacity:1!important}
+  #notes,#help{display:none!important}
+}
+.grid17 div.win{opacity:1}
+aside.notes{display:none}
+ol.ex li{grid-template-columns:120px 120px 1fr}
+ol.ex.pq{font-size:40px}
+ol.ex.pq li{padding:22px 0}
+ol.ex.pq .x{font-size:32px}
+</style></head><body>
+<div id="help">→ 進む ／ ← 戻る ／ N メモ ／ T タイマー ／ F 全画面</div>
+<div id="stage">
+<!-- ===================== はじめに ===================== -->
+<section class="slide cover" data-ch="0">
+  <div class="band"></div><div class="band2"></div>
+  <div class="ser">PQC 勉強会　第1回</div>
+  <h1>大人のための<br>PQC 数学入門</h1>
+  <div class="subt">耐量子暗号 ML-KEM の「3303」を、自分の手で確かめる</div>
+  <div class="seal"><div class="a">第</div><div class="b">1</div><div class="a">回</div></div>
+  <div class="meta">2026年12月29日（火）19:00〜21:00　｜　オンライン（Google Meet）<br>
+  <span class="small">本資料の内容は 2026年12月時点の公開資料（NIST FIPS 203 ほか）にもとづきます。</span></div>
+  <aside class="notes">開始前に表示しておく。19:00 になったらあいさつ。操作：→／クリックで進む、← で戻る、N でこのメモ、T で演習のタイマー、F で全画面、数字＋Enter でページへ移動。</aside>
+</section>
+
+<section class="slide" data-ch="0">
+  <h2>本日の進め方</h2>
+  <div class="body">
+    <div class="cols">
+      <div>
+        <div class="box def f"><span class="t">きまり 1</span><br>計算の<b>速さ</b>より、「<b class="r">なぜそうなるか</b>」の筋道を大切にします。</div>
+        <div class="box def f"><span class="t">きまり 2</span><br>学んだら<b>すぐに練習</b>（2〜4分）。電卓を使って大丈夫です。</div>
+        <div class="box def f"><span class="t">きまり 3</span><br>分からないところは、いつでもチャットへ。<br>「ここが分からない」は、いちばん大事な質問です。</div>
+      </div>
+      <div>
+        <div class="box note f"><span class="t">用意するもの</span>
+          <ul class="l"><li>紙とペン</li><li>電卓（スマホでも可）</li><li>問題用紙（事前に配布、または画面）</li></ul></div>
+        <div class="box pt f"><span class="t">前提</span><br>中学校レベルの数学（四則計算・かんたんな方程式）だけで進みます。</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">2分。マイクはミュート、質問はチャットへ。問題用紙の場所を案内（問題用紙.html を印刷、または画面で）。</aside>
+</section>
+
+<section class="slide" data-ch="0">
+  <h2>本日の目次</h2>
+  <div class="body">
+    <table class="t1" style="width:100%;font-size:34px">
+      <tr><th style="width:300px">時間</th><th>内容</th><th style="width:200px">練習</th></tr>
+      <tr><td>19:00〜19:10</td><td style="text-align:left">はじめに：ML-KEM の「3303」の謎</td><td>—</td></tr>
+      <tr><td>19:10〜19:30</td><td style="text-align:left">第1章　指数とビット</td><td>6題</td></tr>
+      <tr><td>19:30〜19:55</td><td style="text-align:left">第2章　割った余り（mod）</td><td>7題</td></tr>
+      <tr><td>19:55〜20:05</td><td style="text-align:left;color:var(--sub)">休憩</td><td>—</td></tr>
+      <tr><td>20:05〜20:30</td><td style="text-align:left">第3章　逆数と素数の法　<span class="r">★3303 を確かめる</span></td><td>7題</td></tr>
+      <tr><td>20:30〜21:00</td><td style="text-align:left">まとめ・質疑応答・次に学ぶこと</td><td>—</td></tr>
+    </table>
+    <p class="small" style="margin-top:20px">※ 進み具合により、時間や内容が前後することがあります。</p>
+  </div>
+  <aside class="notes">1分。</aside>
+</section>
+
+<section class="slide" data-ch="0">
+  <h2>本日のゴール</h2>
+  <div class="body">
+    <p class="lead">今日の終わりに、次の3つができるようになることを目指します。</p>
+    <div class="box def f" style="margin-top:20px"><span class="t">ゴール 1</span><br>2<sup>128</sup> のような大きな数を、<b>指数</b>で読み、その大きさを言える。</div>
+    <div class="box def f"><span class="t">ゴール 2</span><br><b>割った余り</b>の世界で、足し算・引き算・掛け算ができる。</div>
+    <div class="box pt f"><span class="t">ゴール 3（本日のメイン）</span><br>128 × 3303 を 3329 で割ると<b class="r">余りが 1</b> になることを自分で確かめ、<br>それが何を意味するかを説明できる。</div>
+  </div>
+  <aside class="notes">1分。ゴール3を強調。「最後は全員の手で確かめます」。</aside>
+</section>
+
+<section class="slide" data-ch="0">
+  <h2>なぜ、いま PQC（耐量子暗号）なのか</h2>
+  <div class="body">
+    <div class="box ex f"><span class="t">標準</span><br>2024年8月13日、米国の NIST（国立標準技術研究所）は、鍵の共有のための耐量子暗号の標準 <b>FIPS 203「ML-KEM」</b>を公表しました。</div>
+    <div class="box ex f"><span class="t">動き</span><br>2026年12月2日（米国時間）、Amazon・Google・Microsoft など8社が、耐量子暗号への移行についての米国政府の方針を支持する共同の声明を出しました。</div>
+    <div class="box pt f"><span class="t">本日の立ち位置</span><br>PQC の話は、暗号の<b>数学</b>が分からないと、すぐに置いていかれます。<br>今日は、その入口の数学を、手を動かして身につけます。</div>
+    <p class="src">出典：NIST FIPS 203（2024-08-13）、同 CSRC の FIPS 203 のページ。声明は各社の公表による（翌日に1社が加わり9社）。</p>
+  </div>
+  <aside class="notes">2分。不安をあおらない。「いつ破られる」といった話はしない。</aside>
+</section>
+
+<section class="slide" data-ch="0">
+  <h2>ML-KEM の仕様書の中の、ある1行</h2>
+  <div class="body">
+    <p>FIPS 203 の Algorithm 10 の 14 行目には、こう書かれています。</p>
+    <div class="box note" style="font-size:48px;text-align:center;padding:36px"><span class="n">f</span> ← <span class="n">f</span> · <b class="r n">3303</b> mod <span class="m">q</span></div>
+    <div class="cols f">
+      <div class="box def"><span class="t">注（同じ行）</span><br>すべての数に 3303 を掛ける。<br><span class="n" style="font-size:44px">3303 ≡ 128<sup>−1</sup> mod <span class="m">q</span></span></div>
+      <div class="box def"><span class="t">4.3節</span><br>ML-KEM では、<span class="m">q</span> は素数<br><span class="n" style="font-size:44px">3329</span></div>
+    </div>
+    <p class="lead f center">数学が苦手だと、ここで閉じてしまう1行です。<br>今日はこの1行を、<b class="r">全部読めるように</b>します。</p>
+    <p class="src">出典：NIST FIPS 203, Algorithm 10（NTT<sup>−1</sup>）14行目、4.3節。手順の名前や中身の詳しい話は本日は扱いません。</p>
+  </div>
+  <aside class="notes">2分。式の中身はまだ説明しない。「この1行が読めれば今日は成功」。</aside>
+</section>
+
+<section class="slide" data-ch="0">
+  <h2>3つの謎と、今日の地図</h2>
+  <div class="body">
+    <div class="map">
+      <div class="q f"><div class="k">謎 1</div><div class="v">「mod <span class="m">q</span>」とは？</div><p class="small">→ 第2章 割った余り</p></div>
+      <div class="q f"><div class="k">謎 2</div><div class="v">「128<sup>−1</sup>」とは？</div><p class="small">→ 第3章 逆数</p></div>
+      <div class="q f"><div class="k">謎 3</div><div class="v">なぜ 3303？</div><p class="small">→ 第3章 確かめる</p></div>
+    </div>
+    <div class="box why f" style="margin-top:40px"><span class="t">第1章は何のため？</span><br>暗号の強さは「2<sup>128</sup> 通り」のように<b>指数</b>で語られます。<br>3つの謎に入る前に、まず暗号の数の「大きさの感覚」をそろえます。</div>
+  </div>
+  <aside class="notes">2分。この地図を章の終わりごとに見せて「どこまで来たか」を確認する。</aside>
+</section>
+
+<!-- ===================== 第1章 ===================== -->
+<section class="slide chap" data-ch="1">
+  <div class="bar"></div><div class="no">CHAPTER 1</div><h1>指数とビット</h1><div class="time">19:10〜19:30　｜　練習 1-1〜1-6</div>
+  <div class="goal">この章のねらい：2<sup>128</sup> を「2 を 128 回掛けた数」と読み、<br>1ビット増えると2倍、という感覚をつかむ。</div>
+  <aside class="notes">ここから20分。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.1　指数とは</h2>
+  <div class="body">
+    <div class="box def"><span class="t">定義 1.1</span><br>2<sup>3</sup> は「2 を <b>3回</b> 掛ける」こと。右上の小さな数を<b>指数</b>と呼びます。</div>
+    <div class="eq">2<sup>3</sup> ＝ <span class="f chip">2</span> × <span class="f chip">2</span> × <span class="f chip">2</span> <span class="f">＝ <b class="r">8</b></span></div>
+    <div class="cols f" style="margin-top:30px">
+      <div class="box ex"><span class="t">例</span><br>2<sup>1</sup>＝2、2<sup>2</sup>＝4、2<sup>4</sup>＝16、2<sup>5</sup>＝32</div>
+      <div class="box note"><span class="t">注意</span><br>2<sup>3</sup> は 2×3＝6 ではありません。<br>「何回掛けるか」です。</div>
+    </div>
+  </div>
+  <aside class="notes">2分。2×3 との取り違えに注意を促す。</aside>
+</section>
+
+<section class="slide practice" data-ch="1">
+  <h2>練習 1-1　指数</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">1-1</span><span class="lv l1">基本</span><span>2<sup>5</sup> と 2<sup>10</sup> を計算してください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="1">
+  <h2>答え合わせ 1-1　指数</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">1-1</span><span class="lv l1">基本</span><span>2<sup>5</sup> と 2<sup>10</sup> を計算してください。</span><span class="a f">答え：2<sup>5</sup> ＝ 32、2<sup>10</sup> ＝ 1,024</span><span class="x f">2 を5回・10回掛けます。2<sup>10</sup> ＝ 1,024 は「約千」と覚えておくと便利です。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.2　指数が 1 増えると、2倍になる</h2>
+  <div class="body">
+    <div class="bars" id="bars">
+      <div class="b f fade" style="--h:3px"><span class="v">1</span><i></i><em>2⁰</em></div>
+      <div class="b f fade" style="--h:3px"><span class="v">2</span><i></i><em>2¹</em></div>
+      <div class="b f fade" style="--h:4px"><span class="v">4</span><i></i><em>2²</em></div>
+      <div class="b f fade" style="--h:4px"><span class="v">8</span><i></i><em>2³</em></div>
+      <div class="b f fade" style="--h:7px"><span class="v">16</span><i></i><em>2⁴</em></div>
+      <div class="b f fade" style="--h:15px"><span class="v">32</span><i></i><em>2⁵</em></div>
+      <div class="b f fade" style="--h:29px"><span class="v">64</span><i></i><em>2⁶</em></div>
+      <div class="b f fade" style="--h:59px"><span class="v">128</span><i></i><em>2⁷</em></div>
+      <div class="b f fade" style="--h:117px"><span class="v">256</span><i></i><em>2⁸</em></div>
+      <div class="b f fade" style="--h:235px"><span class="v">512</span><i></i><em>2⁹</em></div>
+      <div class="b f fade hl" style="--h:470px"><span class="v"><b class="r">1,024</b></span><i></i><em>2¹⁰</em></div>
+    </div>
+    <p class="lead f" style="margin-top:56px">2<sup>10</sup> ＝ 1,024 ≈ <b class="r">千</b>。　2<sup>20</sup> ≈ 百万、2<sup>30</sup> ≈ 十億。</p>
+  </div>
+  <aside class="notes">2分。棒を1本ずつ出す。最初はほとんど見えないのに、最後で急に伸びる＝指数の増え方。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.3　掛け算は指数の足し算</h2>
+  <div class="body">
+    <div class="eq">2<sup>3</sup> × 2<sup>2</sup> ＝ <span class="f">(2×2×2) × (2×2)</span> <span class="f">＝ 2<sup class="r">5</sup></span></div>
+    <p class="center f">2 を 3回、そのあと 2回 → 合わせて <b class="r">3＋2＝5</b> 回</p>
+    <div class="eq f">2<sup>5</sup> ÷ 2<sup>2</sup> ＝ 2<sup class="r">3</sup> <span class="j">（割り算は指数の引き算）</span></div>
+    <div class="box why f"><span class="t">なぜ 2<sup>0</sup> ＝ 1？</span><br>2<sup>3</sup> ÷ 2<sup>3</sup> ＝ 1。引き算の決まりに合わせると 2<sup>3−3</sup> ＝ 2<sup>0</sup>。<br>だから 2<sup>0</sup> ＝ 1 と決めると、決まりが崩れません。</div>
+  </div>
+  <aside class="notes">3分。2^0=1 は「決まりに合わせるため」と説明（作成者のまとめ）。</aside>
+</section>
+
+<section class="slide practice" data-ch="1">
+  <h2>練習 1-2・1-3　指数の決まり</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="3">3:00</span></div>
+    <ol class="ex pq"><li><span class="id">1-2</span><span class="lv l1">基本</span><span>2<sup>4</sup> × 2<sup>3</sup> と 2<sup>9</sup> ÷ 2<sup>6</sup> を、2 の何乗の形で答えてください。</span></li><li><span class="id">1-3</span><span class="lv l2">標準</span><span>2<sup>10</sup> ≈ 1,000 を使って、2<sup>20</sup> と 2<sup>30</sup> がおよそいくつか答えてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（3分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="1">
+  <h2>答え合わせ 1-2・1-3　指数の決まり</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">1-2</span><span class="lv l1">基本</span><span>2<sup>4</sup> × 2<sup>3</sup> と 2<sup>9</sup> ÷ 2<sup>6</sup> を、2 の何乗の形で答えてください。</span><span class="a f">答え：2<sup>7</sup>（＝128）、2<sup>3</sup>（＝8）</span><span class="x f">掛け算は指数の足し算（4＋3＝7）、割り算は指数の引き算（9−6＝3）。</span></li><li><span class="id">1-3</span><span class="lv l2">標準</span><span>2<sup>10</sup> ≈ 1,000 を使って、2<sup>20</sup> と 2<sup>30</sup> がおよそいくつか答えてください。</span><span class="a f">答え：2<sup>20</sup> ≈ 100万、2<sup>30</sup> ≈ 10億</span><span class="x f">2<sup>20</sup> ＝ 2<sup>10</sup> × 2<sup>10</sup> ≈ 千 × 千。正確には 1,048,576 と 1,073,741,824 です。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.4　対数：「何乗か」を答える記号</h2>
+  <div class="body">
+    <div class="box def"><span class="t">定義 1.2</span><br>log<sub>2</sub> 8 は「2 を<b>何乗</b>すると 8 になるか」。答えは 3。下の小さな 2 を<b>底（てい）</b>と呼びます。</div>
+    <div class="eq"><span class="f">2<sup>3</sup> ＝ 8</span>　<span class="f">⇔</span>　<span class="f">log<sub>2</sub> 8 ＝ 3</span></div>
+    <div class="cols3 f" style="text-align:center;font-family:var(--math);font-size:44px">
+      <div class="box ex">log<sub>2</sub> 16 ＝ 4</div><div class="box ex">log<sub>2</sub> 32 ＝ 5</div><div class="box ex">log<sub>2</sub> 1024 ＝ 10</div>
+    </div>
+    <p class="f">指数と対数は、同じ関係を<b>反対の向き</b>から見たものです。</p>
+  </div>
+  <aside class="notes">2分。</aside>
+</section>
+
+<section class="slide practice" data-ch="1">
+  <h2>練習 1-4　対数</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">1-4</span><span class="lv l1">基本</span><span>log<sub>2</sub> 64 と log<sub>2</sub> 1024 はいくつですか。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="1">
+  <h2>答え合わせ 1-4　対数</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">1-4</span><span class="lv l1">基本</span><span>log<sub>2</sub> 64 と log<sub>2</sub> 1024 はいくつですか。</span><span class="a f">答え：6 と 10</span><span class="x f">「2 を何乗すると 64 になるか」→ 2<sup>6</sup> ＝ 64。2<sup>10</sup> ＝ 1024。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.5　ビット：0 と 1 の並び</h2>
+  <div class="body">
+    <div class="box def"><span class="t">定義 1.3</span><br><b>ビット</b>は、0 か 1 の値をとる、2進法の1けた（NIST FIPS 180-4）。8ビットを<b>1バイト</b>と呼びます。</div>
+    <div class="cols3" style="font-family:var(--math);font-size:40px;text-align:center">
+      <div class="box ex f"><span class="t">1ビット</span><br>0　1<br><b class="r">2 通り</b></div>
+      <div class="box ex f"><span class="t">2ビット</span><br>00　01　10　11<br><b class="r">4 通り</b></div>
+      <div class="box ex f"><span class="t">3ビット</span><br>000 001 010 011<br>100 101 110 111<br><b class="r">8 通り</b></div>
+    </div>
+    <div class="box pt f"><span class="t">ポイント</span><br><span class="m">n</span> ビットで表せる並びは <b class="r">2<sup><span class="m">n</span></sup> 通り</b>。1ビット増えるごとに2倍。</div>
+  </div>
+  <aside class="notes">2分。3ビットの8通りを指でなぞる。</aside>
+</section>
+
+<section class="slide practice" data-ch="1">
+  <h2>練習 1-5　ビット</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">1-5</span><span class="lv l1">基本</span><span>4ビットで表せる並びは何通りですか。8ビットでは何通りですか。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="1">
+  <h2>答え合わせ 1-5　ビット</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">1-5</span><span class="lv l1">基本</span><span>4ビットで表せる並びは何通りですか。8ビットでは何通りですか。</span><span class="a f">答え：16通り、256通り</span><span class="x f">1ビットごとに 0 と 1 の2通り。nビットで 2<sup>n</sup> 通り（2<sup>4</sup>＝16、2<sup>8</sup>＝256）。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.6　128ビットの鍵は、何通り？</h2>
+  <div class="body">
+    <p>AES のように、どの並びも鍵になる方式なら、128ビットの鍵は <b>2<sup>128</sup> 通り</b>。</p>
+    <div class="box note f" style="font-family:var(--math);font-size:44px;text-align:center;letter-spacing:.02em">340,282,366,920,938,463,463,374,607,431,768,211,456</div>
+    <p class="center f">39けた　≈　<b class="r" style="font-size:52px">3.4 × 10<sup>38</sup></b></p>
+    <div class="box def f"><span class="t">NIST の定義</span><br>強さが <span class="m">S</span> ビットなら、破るのに<b>おおよそ 2<sup><span class="m">S</span></sup> 回</b>の基本的な計算が要ると見込まれる。</div>
+    <div class="box why f"><span class="t">大きさのたとえ</span><br>仮に1秒に1兆回（10<sup>12</sup>回）計算できても、2<sup>128</sup> 回を終えるには約 1.08 × 10<sup>19</sup> 年。</div>
+    <p class="src">出典：NIST SP 800-133 Rev. 2（CSRC 用語集 "security strength"）、FIPS 180-4。速さは説明のための仮の値（作成者の計算）。</p>
+  </div>
+  <aside class="notes">3分。「指数のおかげで、この巨大な数を 128 という小さな数で言える」。</aside>
+</section>
+
+<section class="slide practice" data-ch="1">
+  <h2>練習 1-6　鍵の長さ</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">1-6</span><span class="lv l3">発展★</span><span>鍵の長さが 128ビットから 129ビットになると、ありうる鍵の数は何倍になりますか。256ビットでは 128ビットの何倍ですか。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="1">
+  <h2>答え合わせ 1-6　鍵の長さ</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">1-6</span><span class="lv l3">発展★</span><span>鍵の長さが 128ビットから 129ビットになると、ありうる鍵の数は何倍になりますか。256ビットでは 128ビットの何倍ですか。</span><span class="a f">答え：2倍。2<sup>128</sup> 倍</span><span class="x f">2<sup>129</sup> ÷ 2<sup>128</sup> ＝ 2。2<sup>256</sup> ÷ 2<sup>128</sup> ＝ 2<sup>128</sup>。ビットの数が2倍でも、数は「2倍」ではなく 2<sup>128</sup> 倍です。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>第1章のまとめ</h2>
+  <div class="body">
+    <table class="t1" style="width:100%;text-align:left">
+      <tr><th style="width:420px">ことば</th><th>意味</th></tr>
+      <tr class="f"><td>指数　2<sup>3</sup></td><td style="text-align:left">2 を 3 回掛ける。1 増えると2倍</td></tr>
+      <tr class="f"><td>指数の決まり</td><td style="text-align:left">掛け算は足し算、割り算は引き算、2<sup>0</sup>＝1</td></tr>
+      <tr class="f"><td>対数　log<sub>2</sub> 8 ＝ 3</td><td style="text-align:left">2 を何乗すると 8 か</td></tr>
+      <tr class="f"><td>ビット</td><td style="text-align:left"><span class="m">n</span> ビットで 2<sup><span class="m">n</span></sup> 通り</td></tr>
+      <tr class="f"><td>128ビットの強さ</td><td style="text-align:left">おおよそ 2<sup>128</sup> 回 ≈ 3.4×10<sup>38</sup> 回</td></tr>
+    </table>
+  </div>
+  <aside class="notes">1分。</aside>
+</section>
+
+
+<!-- ===================== 第2章 ===================== -->
+<section class="slide chap" data-ch="2">
+  <div class="bar"></div><div class="no">CHAPTER 2</div><h1>割った余り（mod）</h1><div class="time">19:30〜19:55　｜　練習 2-1〜2-7</div>
+  <div class="goal">この章のねらい：謎1「mod <span class="m">q</span>」を読めるようにする。<br>余りの世界の足し算・引き算・掛け算と、「先に余りを取ってよい」理由。</div>
+  <aside class="notes">ここから25分。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.1　時計の算数</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:640px 1fr">
+      <svg viewBox="0 0 600 600" width="600" height="600">
+        <circle cx="300" cy="300" r="270" fill="#fff" stroke="#0f2b4f" stroke-width="8"/>
+        <g font-size="54" text-anchor="middle" fill="#1b1f24">
+          <text x="300" y="98">12</text><text x="405" y="126">1</text><text x="482" y="203">2</text><text x="510" y="318">3</text>
+          <text x="482" y="432">4</text><text x="405" y="510">5</text><text x="300" y="538">6</text><text x="195" y="510">7</text>
+          <text x="118" y="432">8</text><text x="90" y="318">9</text><text x="118" y="203">10</text><text x="195" y="126">11</text>
+        </g>
+        <rect id="hand" class="hand r300" x="292" y="120" width="16" height="180" rx="8" fill="#b3261e"/>
+        <circle cx="300" cy="300" r="16" fill="#0f2b4f"/>
+      </svg>
+      <div>
+        <p class="lead">10時の5時間後は、何時？</p>
+        <p class="f" data-act="rm|#hand|r300;add|#hand|r450">10 ＋ 5 ＝ 15……でも、時計に 15 はありません。</p>
+        <p class="f">12 を超えたら、12 を引く：15 − 12 ＝ <b class="r">3時</b></p>
+        <div class="box def f"><span class="t">言いかえ</span><br>15 を <b>12 で割った余り</b>は 3。<br>時計は「12 で割った余り」で動いています。</div>
+      </div>
+    </div>
+  </div>
+  <style>.hand{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.6s ease}.r300{transform:rotate(300deg)}.r450{transform:rotate(450deg)}</style>
+  <aside class="notes">2分。針が10から3へ回る。</aside>
+</section>
+
+<section class="slide practice" data-ch="2">
+  <h2>練習 2-1　時計の算数</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">2-1</span><span class="lv l1">基本</span><span>時計で、9時の8時間後は何時ですか。式で書くと？</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="2">
+  <h2>答え合わせ 2-1　時計の算数</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">2-1</span><span class="lv l1">基本</span><span>時計で、9時の8時間後は何時ですか。式で書くと？</span><span class="a f">答え：5時。(9＋8) mod 12 ＝ 17 mod 12 ＝ 5</span><span class="x f">12 を超えたら 12 を引く、が「12 で割った余り」です。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.2　割り算と余り</h2>
+  <div class="body">
+    <p>17個の丸を、5個ずつのまとまりに分けると……</p>
+    <div class="dots" style="margin:20px 0 30px">
+      <div class="grp g1"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <div class="grp g2"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <div class="grp g3"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <div class="grp g4"><i class="dot rest"></i><i class="dot rest"></i></div>
+    </div>
+    <i class="f" data-act="add|.g1|on"></i><i class="f" data-act="add|.g2|on"></i><i class="f" data-act="add|.g3|on"></i>
+    <div class="eq f">17 ＝ 5 × 3 ＋ <b class="r">2</b></div>
+    <div class="box pt f"><span class="t">ポイント</span><br>5 で割った余りは、いつも <b>0, 1, 2, 3, 4</b> のどれか（割る数より小さい）。</div>
+  </div>
+  <aside class="notes">2分。まとまりが1つずつ枠で囲まれる。残った赤い2個が余り。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.3　書き方：mod と「合同」</h2>
+  <div class="body">
+    <div class="box def"><span class="t">定義 2.1</span><br><span class="n">17 mod 5 ＝ 2</span>　…「17 を 5 で割った余りは 2」<br>割る数（ここでは 5）を<b>法（ほう）</b>と呼びます。</div>
+    <div class="box def f"><span class="t">定義 2.2</span><br><span class="n">15 ≡ 3 (mod 12)</span>　…「15 と 3 は、12 を法として<b>合同</b>」<br>＝ 12 で割った余りが同じ（どちらも 3）。</div>
+    <div class="box pt f"><span class="t">謎1 の答え</span><br>ML-KEM の「mod <span class="m">q</span>」は「<span class="m">q</span> ＝ 3329 で割った余り」。<br>計算の答えは、いつも <b class="r">0〜3328</b> のどれかになります。</div>
+  </div>
+  <aside class="notes">2分。≡ は「等しい」の仲間の記号、と言う。</aside>
+</section>
+
+<section class="slide practice" data-ch="2">
+  <h2>練習 2-2　余りを求める</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">2-2</span><span class="lv l1">基本</span><span>23 mod 5 と 40 mod 12 を求めてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="2">
+  <h2>答え合わせ 2-2　余りを求める</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">2-2</span><span class="lv l1">基本</span><span>23 mod 5 と 40 mod 12 を求めてください。</span><span class="a f">答え：3 と 4</span><span class="x f">23 ＝ 5×4 ＋ 3、40 ＝ 12×3 ＋ 4。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.4　足し算は、先に余りを取ってよい</h2>
+  <div class="body">
+    <p class="lead">(100 ＋ 70) mod 12 は？</p>
+    <div class="cols">
+      <div class="box ex f"><span class="t">方法 1：そのまま</span><br>100 ＋ 70 ＝ 170<br>170 ＝ 12 × 14 ＋ <b class="r">2</b></div>
+      <div class="box ex f"><span class="t">方法 2：先に余り</span><br>100 → 4、70 → 10<br>4 ＋ 10 ＝ 14 → 12 を引いて <b class="r">2</b></div>
+    </div>
+    <div class="box why f"><span class="t">なぜ同じになる？</span><br>100 ＝ <span class="nv">12×8</span> ＋ 4、　70 ＝ <span class="nv">12×5</span> ＋ 10<br>12 の倍数の部分は、足しても 12 の倍数のまま → <b>余りに影響しない</b>。<br>残るのは 4 ＋ 10 だけ。</div>
+  </div>
+  <aside class="notes">3分。「12 の倍数は時計を何周かするだけ」。</aside>
+</section>
+
+<section class="slide practice" data-ch="2">
+  <h2>練習 2-3　足し算</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">2-3</span><span class="lv l2">標準</span><span>(50 ＋ 40) mod 12 を、先に余りを取る方法で求め、そのまま計算した結果と比べてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="2">
+  <h2>答え合わせ 2-3　足し算</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">2-3</span><span class="lv l2">標準</span><span>(50 ＋ 40) mod 12 を、先に余りを取る方法で求め、そのまま計算した結果と比べてください。</span><span class="a f">答え：6（50→2、40→4、2＋4＝6。90 mod 12 も 6）</span><span class="x f">12 の倍数の部分は、足しても余りに影響しません。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.5　引き算：マイナスになったら法を足す</h2>
+  <div class="body">
+    <p class="lead">(3 − 8) mod 12 は？</p>
+    <div class="steps" style="font-size:40px">
+      <div class="s f">3 − 8 ＝ −5</div>
+      <div class="s f">マイナスになったら、12 を足す：−5 ＋ 12 ＝ <b class="r">7</b></div>
+      <div class="s f">時計で言えば「3時の8時間前は7時」</div>
+    </div>
+    <div class="box pt f" style="margin-top:30px"><span class="t">ポイント</span><br>法を足しても引いても、余りは変わらない（法の倍数は影響しない）。<br>だから答えを 0〜(法−1) の範囲に戻せます。</div>
+  </div>
+  <aside class="notes">2分。</aside>
+</section>
+
+<section class="slide practice" data-ch="2">
+  <h2>練習 2-4　引き算</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">2-4</span><span class="lv l2">標準</span><span>(5 − 9) mod 12 を求めてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="2">
+  <h2>答え合わせ 2-4　引き算</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">2-4</span><span class="lv l2">標準</span><span>(5 − 9) mod 12 を求めてください。</span><span class="a f">答え：8</span><span class="x f">5 − 9 ＝ −4。マイナスになったら 12 を足して −4 ＋ 12 ＝ 8。時計を4時間戻すのと同じです。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.6　掛け算も、先に余りを取ってよい</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:620px 1fr">
+      <svg viewBox="0 0 600 600" width="600" height="600">
+        <g font-size="30" text-anchor="middle">
+          <text x="240" y="40">12</text><text x="465" y="40">3</text>
+          <text x="36" y="250">12</text><text x="40" y="460">2</text>
+        </g>
+        <rect class="ra" x="60" y="60" width="360" height="360" fill="#e8eef5" stroke="#0f2b4f" stroke-width="3"/>
+        <rect class="rb" x="420" y="60" width="90" height="360" fill="#e8eef5" stroke="#0f2b4f" stroke-width="3"/>
+        <rect class="rc" x="60" y="420" width="360" height="60" fill="#e8eef5" stroke="#0f2b4f" stroke-width="3"/>
+        <rect class="rd" x="420" y="420" width="90" height="60" fill="#e8eef5" stroke="#0f2b4f" stroke-width="3"/>
+        <g font-size="34" text-anchor="middle" class="rl">
+          <text x="240" y="250">12×12</text><text x="465" y="250">12×3</text><text x="240" y="460">2×12</text><text x="465" y="462" fill="#b3261e" font-weight="700">2×3</text>
+        </g>
+      </svg>
+      <div>
+        <p class="lead">(14 × 15) mod 12 は？</p>
+        <p class="f">14 ＝ 12＋2、15 ＝ 12＋3。広さ 14×15 の長方形を4つに分けます。</p>
+        <p class="f" data-act="add|.ra|gray;add|.rb|gray;add|.rc|gray">3つの部分は <b>12 の倍数</b> → 余りに影響しない。</p>
+        <p class="f" data-act="add|.rd|hot">残るのは 2 × 3 ＝ <b class="r">6</b>。</p>
+        <div class="box ex f"><span class="t">確かめ</span><br>14 × 15 ＝ 210 ＝ 12 × 17 ＋ <b class="r">6</b>　✓</div>
+      </div>
+    </div>
+  </div>
+  <style>.gray{fill:#c9d1da;transition:fill .5s}.hot{fill:#f6d5d2;stroke:#b3261e;transition:fill .5s}</style>
+  <aside class="notes">3分。灰色の3つは12の倍数。残る角だけが余りを決める。数が大きくても、小さいまま計算できる利点。</aside>
+</section>
+
+<section class="slide practice" data-ch="2">
+  <h2>練習 2-5　掛け算</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">2-5</span><span class="lv l2">標準</span><span>(13 × 17) mod 12 を、先に余りを取る方法で求めてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="2">
+  <h2>答え合わせ 2-5　掛け算</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">2-5</span><span class="lv l2">標準</span><span>(13 × 17) mod 12 を、先に余りを取る方法で求めてください。</span><span class="a f">答え：5（13→1、17→5、1×5＝5。221 mod 12 も 5）</span><span class="x f">掛け算でも、先に余りを取ってから掛けてよい。数が小さいまま計算できます。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>2.7　コンピュータと暗号の中の「余り」</h2>
+  <div class="body">
+    <div class="box ex f"><span class="t">8ビット</span><br>0〜255 しか入らない。255 ＋ 1 ＝ 256 は、上のけたを捨てて <b>0</b>。＝ 256 で割った余り。</div>
+    <div class="box ex f"><span class="t">SHA-256</span><br>ハッシュ関数 SHA-256 は、データを 32 ビットずつの数に区切って計算する。だから足し算は、8ビットのときと同じく上のけたを捨てる＝2<sup>32</sup> で割った余りで行う。<br><span style="font-size:.8em;color:#666">（FIPS 180-4 は、SHA-256 の計算のしかたを定めた NIST の標準の文書。覚える必要はなく、出典として書いています）</span></div>
+    <div class="box pt f"><span class="t">ML-KEM</span><br>足し算・掛け算を 3329 で割った余りで行う。数が大きくなっても、答えはいつも 0〜3328 に戻る。<br><span class="small">（3328 は 12ビットに収まる：2<sup>12</sup> ＝ 4096）</span></div>
+    <p class="src">出典：NIST FIPS 180-4、FIPS 203（2.3節・4.3節・Algorithm 12）。</p>
+  </div>
+  <aside class="notes">2分。</aside>
+</section>
+
+<section class="slide practice" data-ch="2">
+  <h2>練習 2-6・2-7　コンピュータの中の余り</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="3">3:00</span></div>
+    <ol class="ex pq"><li><span class="id">2-6</span><span class="lv l3">発展★</span><span>8ビットの数（0〜255）で 200 ＋ 100 を計算すると、結果はいくつになりますか（mod 256）。</span></li><li><span class="id">2-7</span><span class="lv l3">発展★</span><span>3329 を法として、3328 ＋ 5 はいくつですか。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（3分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="2">
+  <h2>答え合わせ 2-6・2-7　コンピュータの中の余り</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">2-6</span><span class="lv l3">発展★</span><span>8ビットの数（0〜255）で 200 ＋ 100 を計算すると、結果はいくつになりますか（mod 256）。</span><span class="a f">答え：44</span><span class="x f">300 ＝ 256 ＋ 44。8ビットに入りきらない上のけたを捨てる＝ 256 で割った余り。</span></li><li><span class="id">2-7</span><span class="lv l3">発展★</span><span>3329 を法として、3328 ＋ 5 はいくつですか。</span><span class="a f">答え：4</span><span class="x f">3333 ＝ 3329 ＋ 4。余りはいつも 0〜3328 の範囲に戻ります。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="2">
+  <h2>第2章のまとめ　　［謎1 解決］</h2>
+  <div class="body">
+    <div class="map" style="margin-bottom:30px">
+      <div class="q ok"><div class="k">謎 1</div><div class="v">「mod <span class="m">q</span>」</div><p class="small">3329 で割った余り</p></div>
+      <div class="q"><div class="k">謎 2</div><div class="v">「128<sup>−1</sup>」</div><p class="small">→ 第3章</p></div>
+      <div class="q"><div class="k">謎 3</div><div class="v">なぜ 3303？</div><p class="small">→ 第3章</p></div>
+    </div>
+    <ul class="l">
+      <li class="f"><span class="n">a</span> mod <span class="n">m</span>：<span class="n">a</span> を <span class="n">m</span> で割った余り。<span class="n">m</span> を<b>法</b>と呼ぶ</li>
+      <li class="f">足し算・掛け算は、<b>先に余りを取ってよい</b>（法の倍数は余りに影響しない）</li>
+      <li class="f">引き算でマイナスになったら、法を足す</li>
+    </ul>
+  </div>
+  <aside class="notes">1分。地図で謎1が解決。</aside>
+</section>
+
+
+<section class="slide chap" data-ch="2">
+  <div class="bar"></div><div class="no">BREAK</div><h1>休憩</h1><div class="time">20:05 から第3章を始めます</div>
+  <div class="goal" style="display:flex;align-items:center;gap:40px">後半は、いよいよ 3303 を自分で確かめます。
+    <span class="timer" data-min="10" style="background:transparent;color:#fff;border-color:#fff">10:00</span></div>
+  <aside class="notes">T でタイマー開始。</aside>
+</section>
+
+<!-- ===================== 第3章 ===================== -->
+<section class="slide chap" data-ch="3">
+  <div class="bar"></div><div class="no">CHAPTER 3</div><h1>逆数と素数の法</h1><div class="time">20:05〜20:30　｜　練習 3-1〜3-7</div>
+  <div class="goal">この章のねらい：謎2「128<sup>−1</sup>」と謎3「なぜ 3303」を解く。<br>余りの世界の「逆数」と、逆数がいつ見つかるか。</div>
+  <aside class="notes">ここから25分。本日の山場。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.1　ふつうの数の逆数</h2>
+  <div class="body">
+    <div class="box def"><span class="t">定義 3.1</span><br>掛けて <b>1</b> になる数を<b>逆数</b>と呼ぶ。3 の逆数は 1/3（3 × 1/3 ＝ 1）。<br>記号では 3<sup>−1</sup> と書きます。</div>
+    <div class="eq"><span class="f">4</span> <span class="f">→ ×3 → 12</span> <span class="f">→ ×<span class="r">1/3</span> → <b>4</b></span></div>
+    <div class="box pt f"><span class="t">ポイント</span><br>逆数を掛けると、元に戻る。つまり「3 で<b>割る</b>」＝「3 の逆数を<b>掛ける</b>」。</div>
+    <p class="lead f center">では、分数のない「余りの世界」で、割り算はできるでしょうか？</p>
+  </div>
+  <aside class="notes">2分。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.2　余りの世界の逆数</h2>
+  <div class="body">
+    <div class="box def"><span class="t">定義 3.2</span><br><span class="n">a × x ≡ 1 (mod m)</span> となる <span class="n">x</span> を、<span class="n">m</span> を法とした <span class="n">a</span> の<b>逆数</b>と呼び、<span class="n">a</span><sup>−1</sup> と書く。</div>
+    <p>例：7 を法として、3 の逆数を探す（1 から順に掛けてみる）</p>
+    <table class="t1" style="font-size:38px">
+      <tr><th>3 ×</th><td>1</td><td>2</td><td>3</td><td>4</td><td class="c5">5</td><td>6</td></tr>
+      <tr class="f"><th>積</th><td>3</td><td>6</td><td>9</td><td>12</td><td class="c5">15</td><td>18</td></tr>
+      <tr class="f"><th>7で割った余り</th><td>3</td><td>6</td><td>2</td><td>5</td><td class="c5 one">1</td><td>4</td></tr>
+    </table>
+    <p class="lead f center" style="margin-top:30px">7 を法として、3 の逆数は <b class="r">5</b>（3 × 5 ＝ 15 ＝ 7 ＋ 1）</p>
+  </div>
+  <style>.one{background:var(--red);color:#fff;font-weight:700}</style>
+  <aside class="notes">3分。参加者に「どこで1が出るか」を先に聞いてから表示してもよい。</aside>
+</section>
+
+<section class="slide practice" data-ch="3">
+  <h2>練習 3-1・3-2　逆数を探す</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="3">3:00</span></div>
+    <ol class="ex pq"><li><span class="id">3-1</span><span class="lv l1">基本</span><span>7 を法として、2 の逆数を 1〜6 から探してください。</span></li><li><span class="id">3-2</span><span class="lv l1">基本</span><span>7 を法として、6 の逆数はいくつですか。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（3分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="3">
+  <h2>答え合わせ 3-1・3-2　逆数を探す</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">3-1</span><span class="lv l1">基本</span><span>7 を法として、2 の逆数を 1〜6 から探してください。</span><span class="a f">答え：4（2×4 ＝ 8 ＝ 7＋1）</span><span class="x f">掛けて 7 で割った余りが 1 になる数を、1 から順に試します。</span></li><li><span class="id">3-2</span><span class="lv l1">基本</span><span>7 を法として、6 の逆数はいくつですか。</span><span class="a f">答え：6（6×6 ＝ 36 ＝ 35＋1）</span><span class="x f">自分自身が逆数になることもあります。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.3　本当に「元に戻る」か、確かめる</h2>
+  <div class="body">
+    <p>7 を法として、6 に 3 を掛け、そのあと 3 の逆数 5 を掛けると……</p>
+    <div class="eq" style="font-size:52px">
+      <span class="chip hl">6</span>
+      <span class="f">→ ×3 → 18 → <span class="chip">4</span></span>
+      <span class="f">→ ×5 → 20 → <span class="chip hl">6</span></span>
+    </div>
+    <p class="center f">元の <b class="r">6</b> に戻りました。</p>
+    <div class="box pt f"><span class="t">割り算ができる</span><br>7 を法として 6 ÷ 3 ＝ 6 × 5 ＝ 30 → <b class="r">2</b>。<br>確かめ：3 × 2 ＝ 6　✓（割り算の答えに割る数を掛けると、元に戻る）</div>
+  </div>
+  <aside class="notes">3分。</aside>
+</section>
+
+<section class="slide practice" data-ch="3">
+  <h2>練習 3-3　余りの世界の割り算</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">3-3</span><span class="lv l2">標準</span><span>7 を法として、5 ÷ 3 を求め、答えに 3 を掛けて確かめてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="3">
+  <h2>答え合わせ 3-3　余りの世界の割り算</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">3-3</span><span class="lv l2">標準</span><span>7 を法として、5 ÷ 3 を求め、答えに 3 を掛けて確かめてください。</span><span class="a f">答え：4（5 × 3の逆数5 ＝ 25 → 4。確かめ：3×4 ＝ 12 → 5）</span><span class="x f">割り算は「逆数を掛ける」。答えに割る数を掛けると元の数に戻ります。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.4　逆数がないとき</h2>
+  <div class="body">
+    <p>12 を法として、2 の逆数を探してみると……</p>
+    <table class="t1" style="font-size:34px">
+      <tr><th>2 ×</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+      <tr class="f"><th>余り</th><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td><td>0</td><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td></tr>
+    </table>
+    <p class="lead f center" style="margin-top:30px">偶数しか出ない → 余り <b class="r">1 は出ない</b> → 逆数は<b>ない</b></p>
+    <div class="box why f"><span class="t">なぜ？</span><br>2 × □ は偶数。12 の倍数も偶数。偶数から偶数を引いても偶数なので、<br>余りはいつも偶数になり、奇数の 1 にはなりません。</div>
+  </div>
+  <aside class="notes">2分。</aside>
+</section>
+
+<section class="slide practice" data-ch="3">
+  <h2>練習 3-4　逆数がないとき</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="2">2:00</span></div>
+    <ol class="ex pq"><li><span class="id">3-4</span><span class="lv l2">標準</span><span>12 を法として、3 に逆数はありますか。理由も答えてください。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（2分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="3">
+  <h2>答え合わせ 3-4　逆数がないとき</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">3-4</span><span class="lv l2">標準</span><span>12 を法として、3 に逆数はありますか。理由も答えてください。</span><span class="a f">答え：ない</span><span class="x f">3×1〜3×11 の余りは 3, 6, 9, 0 のくり返しで、1 が出ません（3 の倍数と 12 の倍数の差は、いつも 3 の倍数）。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.5　法が素数なら、0 以外のどの数にも逆数がある</h2>
+  <div class="body">
+    <div class="cols" style="grid-template-columns:640px 1fr">
+      <table class="t1 mtab" style="font-size:34px">
+        <tr><th>×</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+        <tr><th>1</th><td class="p">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+        <tr><th>2</th><td>2</td><td>4</td><td>6</td><td class="p">1</td><td>3</td><td>5</td></tr>
+        <tr><th>3</th><td>3</td><td>6</td><td>2</td><td>5</td><td class="p">1</td><td>4</td></tr>
+        <tr><th>4</th><td>4</td><td class="p">1</td><td>5</td><td>2</td><td>6</td><td>3</td></tr>
+        <tr><th>5</th><td>5</td><td>3</td><td class="p">1</td><td>6</td><td>4</td><td>2</td></tr>
+        <tr><th>6</th><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td class="p">1</td></tr>
+      </table>
+      <div>
+        <p>7 を法とする掛け算の表（7 で割った余り）</p>
+        <p class="f" data-act="add|.mtab .p|one">どの行にも、<b class="r">1</b> がちょうど1回ずつ出る。</p>
+        <p class="f">＝ 1〜6 のどの数にも、逆数がある。<br><span class="small">（例：2 と 4、3 と 5、6 と 6）</span></p>
+        <div class="box def f"><span class="t">定理（本日は証明は省略）</span><br>法が<b>素数</b>なら、0 以外のどの数にも逆数がある。</div>
+        <div class="box ex f"><span class="t">ML-KEM の法</span><br>3329 は素数（FIPS 203 4.3節）。</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">4分。7は素数、12は素数でない（2×6など）。なぜ1が出るのかの筋道は動画の第5回で。ML-KEM が3329を選んだ理由は言わない。</aside>
+</section>
+
+<section class="slide practice" data-ch="3">
+  <h2>練習 3-5　3303 を確かめる</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。答えは次のページで、いっしょに確かめます。</span><span class="timer" data-min="3">3:00</span></div>
+    <ol class="ex pq"><li><span class="id">3-5</span><span class="lv l1">基本</span><span>【本日のメイン】128 × 3303 を 3329 で割った余りを求め、それが何を意味するかを答えてください（電卓可）。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（3分）。早く終わった人が多ければ次へ。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.6　余りが 1 ＝ 3303 は 128 の逆数</h2>
+  <div class="body">
+    <div class="steps" style="font-size:50px;font-family:var(--math);text-align:center;margin-top:10px">
+      <div class="s">128 × 3303 ＝ 422,784</div>
+      <div class="s f">422,784 を 3329 で割った余り ＝ <b class="r" style="font-size:72px">1</b></div>
+    </div>
+    <div class="box why f"><span class="t">何を意味する？</span><br>128 に掛けて、余りが 1 になる数 ＝ <b>逆数</b>（定義 3.2）。<br>だから <b class="r">3303 は、3329 を法とした 128 の逆数</b>。</div>
+    <div class="box pt f"><span class="t">仕様書にも書いてある（謎2・謎3 の答え）</span><br>ML-KEM の標準 FIPS 203 の注：<span style="font-family:var(--math)">「3303 ≡ 128<sup>−1</sup> mod <span class="m">q</span>」</span>（<span class="m">q</span> ＝ 3329）<br><span style="font-size:.85em">128<sup>−1</sup> は「128 の逆数」、≡ は「余りが同じ」（定義 2.2）。いま計算で確かめたことと同じです。</span></div>
+  </div>
+  <aside class="notes">4分。練習 3-5 の答え合わせ。「いま皆さんは NIST の標準の1行を自分で確かめました」。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>3.7　だから「128 で割る代わりに、3303 を掛ける」</h2>
+  <div class="body">
+    <p>ねらい：128 を掛けた数に 3303 を掛けると、<b>元の数に戻る</b>（＝128 で割ったのと同じ）ことを確かめる。<span style="font-size:.8em;color:#666">（5 は説明のために選んだ例の数）</span></p>
+    <div class="steps" style="font-size:46px;font-family:var(--math);text-align:center;margin-top:6px">
+      <div class="s f">5 × 128 ＝ 640</div>
+      <div class="s f">640 × 3303 を 3329 で割った余り ＝ <b class="r" style="font-size:64px">5</b>　← 元の 5 に戻った</div>
+    </div>
+    <div class="box why f"><span class="t">なぜ？</span><br>640 × 3303 ＝ 5 × (128 × 3303)。かっこの中の余りは 1（3.6）。<br>先に余りを取ってよい（第2章）ので、全体の余りは 5 × 1 ＝ 5。</div>
+    <div class="box note f"><span class="t">注</span><br>「128 で割る代わりに」は、逆数を掛けることの言いかえ（作成者のまとめ）。仕様書は「すべての数に 3303 を掛ける」とだけ書いています。</div>
+  </div>
+  <aside class="notes">3分。第2章の「先に余り」が効いていることを強調。</aside>
+</section>
+
+<section class="slide practice" data-ch="3">
+  <h2>練習 3-6・3-7　3303 を使う</h2>
+  <div class="body">
+    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="3">3:00</span></div>
+    <ol class="ex pq"><li><span class="id">3-6</span><span class="lv l3">発展★</span><span>256 × 3303 を 3329 で割った余りはいくつですか。なぜそうなるか説明してください。</span></li><li><span class="id">3-7</span><span class="lv l3">発展★</span><span>3329 を法として、3303 の逆数はいくつですか。</span></li></ol>
+  </div>
+  <aside class="notes">T でタイマー（3分）。早く終わった人が多ければ次へ。</aside>
+</section>
+<section class="slide practice" data-ch="3">
+  <h2>答え合わせ 3-6・3-7　3303 を使う</h2>
+  <div class="body"><ol class="ex pq"><li><span class="id">3-6</span><span class="lv l3">発展★</span><span>256 × 3303 を 3329 で割った余りはいくつですか。なぜそうなるか説明してください。</span><span class="a f">答え：2</span><span class="x f">256 ＝ 2 × 128。128 × 3303 の余りは 1 なので、全体は 2 × 1 ＝ 2。3303 を掛けると「128 で割った」ことになります。</span></li><li><span class="id">3-7</span><span class="lv l3">発展★</span><span>3329 を法として、3303 の逆数はいくつですか。</span><span class="a f">答え：128</span><span class="x f">128 × 3303 の余りが 1。掛け算の順番を入れ替えても同じなので、3303 の逆数は 128。</span></li></ol></div>
+  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
+</section>
+
+<section class="slide" data-ch="3">
+  <h2>第3章のまとめ　　［3つの謎がすべて解決］</h2>
+  <div class="body">
+    <div class="map" style="margin-bottom:24px">
+      <div class="q ok"><div class="k">謎 1</div><div class="v">「mod <span class="m">q</span>」</div><p class="small">3329 で割った余り</p></div>
+      <div class="q ok f"><div class="k">謎 2</div><div class="v">「128<sup>−1</sup>」</div><p class="small">128 の逆数（掛けて余り1）</p></div>
+      <div class="q ok f"><div class="k">謎 3</div><div class="v">なぜ 3303？</div><p class="small">128×3303 ＝ 3329×127 ＋ 1</p></div>
+    </div>
+    <div class="box note f" style="font-size:44px;text-align:center"><span class="n">f</span> ← <span class="n">f</span> · 3303 mod <span class="m">q</span>　→「すべての数を、3329 を法として 128 で割る」</div>
+    <ul class="l f small"><li>余りの世界の割り算 ＝ 逆数を掛ける。逆数がない数もある（12 を法とした 2）。</li><li>法が素数なら、0 以外のどの数にも逆数がある。</li></ul>
+  </div>
+  <aside class="notes">1分。最初に見せた1行が読めるようになった。</aside>
+</section>
+
+
+<!-- ===================== まとめ ===================== -->
+<section class="slide chap" data-ch="5">
+  <div class="bar"></div><div class="no">SUMMARY</div><h1>まとめ</h1><div class="time">20:30〜21:00</div>
+  <div class="goal">今日の道のりをふり返り、次に学ぶことを確認します。</div>
+</section>
+
+<section class="slide" data-ch="5">
+  <h2>今日の道のり</h2>
+  <div class="body">
+    <div class="map" style="align-items:stretch">
+      <div class="q f"><div class="k">第1章</div><div class="v">指数</div><p class="small">2<sup>128</sup> ≈ 3.4×10<sup>38</sup><br>1ビットで2倍</p></div>
+      <div class="q f"><div class="k">第2章</div><div class="v">割った余り</div><p class="small">mod 3329<br>先に余りを取ってよい</p></div>
+      <div class="q f"><div class="k">第3章</div><div class="v">逆数</div><p class="small">128 × 3303 ≡ 1<br>割る＝逆数を掛ける</p></div>
+    </div>
+    <div class="box pt f" style="margin-top:40px"><span class="t">ゴールの確認</span><br>□ 2<sup>128</sup> を指数で読める　□ 余りの世界で計算できる　□ 3303 が 128 の逆数だと説明できる</div>
+  </div>
+  <aside class="notes">3分。チェックが付いたか聞く。</aside>
+</section>
+
+<section class="slide" data-ch="5">
+  <h2>次に学ぶこと</h2>
+  <div class="body">
+    <div class="box why f"><span class="t">今日の残りの謎</span><br>3303 を「確かめる」ことはできた。では、3303 はどうやって<b>見つける</b>のか？</div>
+    <div class="box ex f"><span class="t">予告</span><br>実は <span class="n">128<sup>3327</sup> mod 3329 ＝ 3303</span>。<br>「べき乗の余り」「繰り返し2乗法」「フェルマーの小定理」を学ぶと、計算で逆数を見つけられます。</div>
+    <div class="box def f"><span class="t">復習と予習に</span><br>アプリ「オンチェーンモンスター」の「大人の数学基礎講座」で、今日の内容と続きを動画で見られます（無料・広告なし・iPhone）。<br><span class="small">https://apps.apple.com/jp/app/id6831483995</span></div>
+  </div>
+  <aside class="notes">2分。</aside>
+</section>
+
+<section class="slide" data-ch="5">
+  <h2>参考資料</h2>
+  <div class="body" style="font-size:28px;line-height:1.7">
+    <ul class="l">
+      <li>NIST FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard（2024-08-13）— 2.3節・3.2節・4.3節・Algorithm 10・12</li>
+      <li>NIST SP 800-133 Rev. 2（security strength の定義。CSRC 用語集で参照）</li>
+      <li>NIST SP 800-57 Part 1 Rev. 5（強さの見積もり）</li>
+      <li>NIST FIPS 180-4, Secure Hash Standard（ビット・バイト、SHA-256）</li>
+      <li>NIST IR 8413-upd1（第3ラウンドの報告。Kyber の説明 4.1.1節）</li>
+      <li>O. Regev, "The Learning with Errors Problem"（2010）</li>
+    </ul>
+    <div class="box note" style="margin-top:30px;font-size:26px"><span class="t">ご注意</span><br>本資料は数学の学習を目的としたもので、特定の製品・サービス・投資を勧めるものではありません。内容は 2026年12月時点の公開資料にもとづきます。たとえや「なぜ」の一部は作成者のまとめです。</div>
+  </div>
+</section>
+
+<section class="slide cover" data-ch="5">
+  <div class="band"></div><div class="band2"></div>
+  <div class="ser">PQC 勉強会　第1回</div>
+  <h1>質疑応答</h1>
+  <div class="subt">ご参加ありがとうございました</div>
+  <div class="meta">問題用紙の解答は「解答.html」をご覧ください。</div>
+</section>
+
+</div>
+<div id="notes"></div>
+<script>(function(){
+const CH={0:"はじめに",1:"第1章　指数とビット",2:"第2章　割った余り（mod）",3:"第3章　逆数と素数の法",4:"第4章　体験：誤差のある方程式",5:"まとめ"};
+const EVENT="【第1回】大人のための PQC 数学入門　2026年12月29日";
+const stage=document.getElementById('stage');
+const slides=[...stage.querySelectorAll('.slide')];
+const notes=document.getElementById('notes');
+let cur=0, step=0;
+// header & footer
+slides.forEach((s,i)=>{
+  const h2=s.querySelector(':scope > h2');
+  if(h2){const hd=document.createElement('div');hd.className='hd';
+    const c=document.createElement('div');c.className='chl';c.textContent=CH[s.dataset.ch]||'';
+    hd.appendChild(c);hd.appendChild(h2);s.prepend(hd);}
+  if(!s.classList.contains('cover')&&!s.classList.contains('chap')){
+    const ft=document.createElement('div');ft.className='ft';
+    const ch=+s.dataset.ch||0;let pg='';for(let k=1;k<=4;k++)pg+=`<i class="${k<ch?'done':k==ch?'now':''}"></i>`;
+    ft.innerHTML=`<span>${EVENT}</span><span class="prog">${pg}</span><span>${i+1} / ${slides.length}</span>`;
+    s.appendChild(ft);}
+  s._frags=[...s.querySelectorAll('.f')];
+});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);
+  stage.style.transform=`translate(${-960*k}px,${-540*k}px) scale(${k})`;}
+addEventListener('resize',fit);fit();
+function applyActs(s,n){
+  const touched=new Set();
+  s._frags.forEach(f=>{(f.dataset.act||'').split(';').filter(Boolean).forEach(a=>{
+    const [,sel]=a.split('|');s.querySelectorAll(sel).forEach(e=>touched.add(e));});});
+  touched.forEach(e=>{if(e.dataset.orig===undefined)e.dataset.orig=e.className;e.className=e.dataset.orig;});
+  s._frags.forEach((f,i)=>{const on=i<n;f.classList.toggle('on',on);
+    if(on)(f.dataset.act||'').split(';').filter(Boolean).forEach(a=>{
+      const [op,sel,cls]=a.split('|');s.querySelectorAll(sel).forEach(e=>{
+        if(op==='add')e.classList.add(...cls.split(' '));else if(op==='rm')e.classList.remove(...cls.split(' '));});});});
+}
+function show(i,st){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('cur',k===cur));
+  const s=slides[cur];step=st==='end'?s._frags.length:(st||0);
+  applyActs(s,step);
+  const nt=s.querySelector('aside.notes');notes.innerHTML=`<b>${cur+1}/${slides.length}</b>　`+(nt?nt.innerHTML:'（メモなし）');
+  history.replaceState(null,'','#'+(cur+1));
+}
+function next(){const s=slides[cur];if(step<s._frags.length){step++;applyActs(s,step);}else if(cur<slides.length-1)show(cur+1,0);}
+function prev(){const s=slides[cur];if(step>0){step--;applyActs(s,step);}else if(cur>0)show(cur-1,'end');}
+let jump='';
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)&&!(e.key==='Enter'&&jump)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  else if(e.key==='t'||e.key==='T'){const t=slides[cur].querySelector('.timer');if(t)toggleTimer(t);}
+  else if(e.key==='r'||e.key==='R'){const t=slides[cur].querySelector('.timer');if(t)resetTimer(t);}
+  else if(/^[0-9]$/.test(e.key)){jump+=e.key;}
+  if(e.key==='Enter'&&jump){show(+jump-1);jump='';}
+  if(!/^[0-9]$/.test(e.key)&&e.key!=='Enter')jump='';
+});
+stage.addEventListener('click',e=>{if(e.target.closest('.timer,a'))return;if(e.clientX<innerWidth*0.25)prev();else next();});
+// timers
+function fmt(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0');}
+function resetTimer(t){clearInterval(t._iv);t._iv=null;t._left=(+t.dataset.min)*60;t.textContent=fmt(t._left);t.classList.remove('run','end');}
+function toggleTimer(t){if(t._iv){clearInterval(t._iv);t._iv=null;t.classList.remove('run');return;}
+  if(t._left<=0)resetTimer(t);t.classList.add('run');
+  t._iv=setInterval(()=>{t._left--;t.textContent=fmt(Math.max(0,t._left));if(t._left<=0){clearInterval(t._iv);t._iv=null;t.classList.remove('run');t.classList.add('end');}},1000);}
+document.querySelectorAll('.timer').forEach(t=>{resetTimer(t);t.addEventListener('click',()=>toggleTimer(t));t.title='クリック／T で開始・一時停止、R で戻す';});
+const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h-1);
+})();
+setTimeout(()=>{const h=document.getElementById('help');if(h)h.style.display='none'},6000);
+</script>
+</body></html>
