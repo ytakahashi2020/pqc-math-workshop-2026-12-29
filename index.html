@@ -138,6 +138,9 @@ ol.ex li{grid-template-columns:120px 120px 1fr}
 ol.ex.pq{font-size:40px}
 ol.ex.pq li{padding:22px 0}
 ol.ex.pq .x{font-size:32px}
+table.t1 td.one{background:var(--red);color:#fff;font-weight:700}
+ol.ex table.inv{grid-column:3;font-size:24px;line-height:1.2;margin:8px 0 0 0} ol.ex table.inv td,ol.ex table.inv th{padding:4px 16px;white-space:nowrap}
+ol.ex table.inv{width:auto;justify-self:start} ol.ex table.inv td{min-width:64px}
 </style></head><body>
 <div id="help">→ 進む ／ ← 戻る ／ N メモ ／ T タイマー ／ F 全画面</div>
 <div id="stage">
@@ -674,7 +677,7 @@ ol.ex.pq .x{font-size:32px}
 </section>
 <section class="slide practice" data-ch="3">
   <h2>答え合わせ 3-1・3-2　逆数を探す</h2>
-  <div class="body"><ol class="ex pq"><li><span class="id">3-1</span><span class="lv l1">基本</span><span>7 を法として、2 の逆数を 1〜6 から探してください。</span><span class="a f">答え：4（2×4 ＝ 8 ＝ 7＋1）</span><span class="x f">掛けて 7 で割った余りが 1 になる数を、1 から順に試します。</span></li><li><span class="id">3-2</span><span class="lv l1">基本</span><span>7 を法として、6 の逆数はいくつですか。</span><span class="a f">答え：6（6×6 ＝ 36 ＝ 35＋1）</span><span class="x f">自分自身が逆数になることもあります。</span></li></ol></div>
+  <div class="body"><ol class="ex pq"><li><span class="id">3-1</span><span class="lv l1">基本</span><span>7 を法として、2 の逆数を 1〜6 から探してください。</span><span class="a f">答え：4（2×4 ＝ 8 ＝ 7＋1）</span><span class="x f">掛けて 7 で割った余りが 1 になる数を、1 から順に試します。</span><table class="t1 inv f"><tr><th>2 ×</th><td>1</td><td>2</td><td>3</td><td class="one">4</td><td>5</td><td>6</td></tr><tr><th>積</th><td>2</td><td>4</td><td>6</td><td class="one">8</td><td>10</td><td>12</td></tr><tr><th>7で割った余り</th><td>2</td><td>4</td><td>6</td><td class="one">1</td><td>3</td><td>5</td></tr></table></li><li><span class="id">3-2</span><span class="lv l1">基本</span><span>7 を法として、6 の逆数はいくつですか。</span><span class="a f">答え：6（6×6 ＝ 36 ＝ 35＋1）</span><span class="x f">自分自身が逆数になることもあります。</span><table class="t1 inv f"><tr><th>6 ×</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="one">6</td></tr><tr><th>積</th><td>6</td><td>12</td><td>18</td><td>24</td><td>30</td><td class="one">36</td></tr><tr><th>7で割った余り</th><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td class="one">1</td></tr></table></li></ol></div>
   <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
 </section>
 
