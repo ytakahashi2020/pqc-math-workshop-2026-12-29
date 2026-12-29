@@ -477,15 +477,15 @@ ol.ex table.inv{width:auto;justify-self:start} ol.ex table.inv td{min-width:64px
       </svg>
       <div>
         <p class="lead">10時の5時間後は、何時？</p>
-        <p class="f" data-act="rm|#hand|r300;add|#hand|r450">10 ＋ 5 ＝ 15……でも、時計に 15 はありません。</p>
-        <p class="f">12 を超えたら、12 を引く：15 − 12 ＝ <b class="r">3時</b></p>
+        <p class="f">10 ＋ 5 ＝ 15……でも、時計に 15 はありません。</p>
+        <p class="f" data-act="rm|#hand|r300;add|#hand|r450">12 を超えたら、12 を引く：15 − 12 ＝ <b class="r">3時</b></p>
         <div class="box def f"><span class="t">言いかえ</span><br>15 を <b>12 で割った余り</b>は 3。<br>時計は「12 で割った余り」で動いています。</div>
         <div class="box pt f"><span class="t">書き方</span><br><b class="r">15 mod 12 ＝ 3</b><br>mod（モッド）＝「割った余り」の記号</div>
       </div>
     </div>
   </div>
   <style>.hand{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.6s ease}.r300{transform:rotate(300deg)}.r450{transform:rotate(450deg)}</style>
-  <aside class="notes">2分。針が10から3へ回る。</aside>
+  <aside class="notes">2分。針は10時のまま。「＝ 3時」の行が出ると、時計回りに3時まで回る。</aside>
 </section>
 
 <section class="slide practice" data-ch="2">
@@ -939,7 +939,7 @@ function applyActs(s,n){
   const touched=new Set();
   s._frags.forEach(f=>{(f.dataset.act||'').split(';').filter(Boolean).forEach(a=>{
     const [,sel]=a.split('|');s.querySelectorAll(sel).forEach(e=>touched.add(e));});});
-  touched.forEach(e=>{if(e.dataset.orig===undefined)e.dataset.orig=e.className;e.className=e.dataset.orig;});
+  touched.forEach(e=>{if(e.dataset.orig===undefined)e.dataset.orig=e.getAttribute('class')||'';e.setAttribute('class',e.dataset.orig);});
   s._frags.forEach((f,i)=>{const on=i<n;f.classList.toggle('on',on);
     if(on)(f.dataset.act||'').split(';').filter(Boolean).forEach(a=>{
       const [op,sel,cls]=a.split('|');s.querySelectorAll(sel).forEach(e=>{
