@@ -394,11 +394,28 @@ ol.ex table.inv{width:auto;justify-self:start} ol.ex table.inv td{min-width:64px
 </section>
 
 <section class="slide" data-ch="1">
-  <h2>1.6　128ビットの鍵は、何通り？</h2>
+  <h2>1.6　128ビットの鍵は、0 と 1 が 128 けた</h2>
   <div class="body">
-    <p>AES のように、どの並びも鍵になる方式なら、128ビットの鍵は <b>2<sup>128</sup> 通り</b>。</p>
+    <p>128ビットの鍵の例です。0 か 1 が、<b class="r">128 けた</b>並んでいます。</p>
+    <div class="box note" style="font-family:var(--math);font-size:58px;line-height:1.45;text-align:center;letter-spacing:.08em">
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01010001</span><span>00011011</span><span>10011110</span><span>10010111</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 32けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>10110101</span><span>00000101</span><span>10010111</span><span>11000000</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 64けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01001000</span><span>01100011</span><span>01100111</span><span>10011000</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 96けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01001111</span><span>10000011</span><span>10110010</span><span>01110000</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 128けた</span></div>
+    </div>
+    <p class="f">1けたごとに、0 か 1 の <b>2通り</b>。それが 128 けたあるので、</p>
+    <div class="eq f">2 × 2 × 2 × … × 2（128 回掛ける）＝ <b class="r">2<sup>128</sup></b> 通り</div>
+    <p class="src">並びは説明のための例（8けたごとに区切って表示）。</p>
+  </div>
+  <aside class="notes">1分。これが鍵1本。次のページで、こういう鍵が全部で何通りあるかを 10進法で書く。</aside>
+</section>
+
+<section class="slide" data-ch="1">
+  <h2>1.7　128ビットの鍵は、何通り？</h2>
+  <div class="body">
+    <p>AES のように、どの並びも鍵になる方式なら、128ビットの鍵は <b>2<sup>128</sup> 通り</b>。10進法で書くと、</p>
     <div class="box note f" style="font-family:var(--math);font-size:44px;text-align:center;letter-spacing:.02em">340,282,366,920,938,463,463,374,607,431,768,211,456</div>
-    <p class="center f">39けた　≈　<b class="r" style="font-size:52px">3.4 × 10<sup>38</sup></b></p>
+    <p class="center f">鍵の数は39けたの数　≈　<b class="r" style="font-size:52px">3.4 × 10<sup>38</sup></b></p>
     <div class="box def f"><span class="t">NIST の定義</span><br>強さが <span class="m">S</span> ビットなら、破るのに<b>おおよそ 2<sup><span class="m">S</span></sup> 回</b>の基本的な計算が要ると見込まれる。</div>
     <div class="box why f"><span class="t">大きさのたとえ</span><br>仮に1秒に1兆回（10<sup>12</sup>回）計算できても、2<sup>128</sup> 回を終えるには約 1.08 × 10<sup>19</sup> 年。</div>
     <p class="src">出典：NIST SP 800-133 Rev. 2（CSRC 用語集 "security strength"）、FIPS 180-4。速さは説明のための仮の値（作成者の計算）。</p>
