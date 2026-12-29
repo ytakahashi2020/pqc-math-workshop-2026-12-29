@@ -247,7 +247,7 @@ ol.ex table.inv{width:auto;justify-self:start} ol.ex table.inv td{min-width:64px
       <div class="q f"><div class="k">謎 2</div><div class="v">「128<sup>−1</sup>」とは？</div><p class="small">→ 第3章 逆数</p></div>
       <div class="q f"><div class="k">謎 3</div><div class="v">なぜ 3303？</div><p class="small">→ 第3章 確かめる</p></div>
     </div>
-    <div class="box why f" style="margin-top:40px"><span class="t">第1章は何のため？</span><br>暗号の強さは「2<sup>128</sup> 通り」のように<b>指数</b>で語られます。<br>3つの謎に入る前に、まず暗号の数の「大きさの感覚」をそろえます。</div>
+    <div class="box why f" style="margin-top:40px"><span class="t">第1章は何のため？</span><br>鍵の数や暗号の強さは、2<sup>128</sup> のように<b>指数</b>で語られます。<br>3つの謎に入る前に、まず暗号の数の「大きさの感覚」をそろえます。</div>
   </div>
   <aside class="notes">2分。この地図を章の終わりごとに見せて「どこまで来たか」を確認する。</aside>
 </section>
@@ -398,10 +398,10 @@ ol.ex table.inv{width:auto;justify-self:start} ol.ex table.inv td{min-width:64px
   <div class="body">
     <p>128ビットの鍵の例です。0 か 1 が、<b class="r">128 けた</b>並んでいます。</p>
     <div class="box note" style="font-family:var(--math);font-size:58px;line-height:1.45;text-align:center;letter-spacing:.08em">
-      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01010001</span><span>00011011</span><span>10011110</span><span>10010111</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 32けた</span></div>
-      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>10110101</span><span>00000101</span><span>10010111</span><span>11000000</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 64けた</span></div>
-      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01001000</span><span>01100011</span><span>01100111</span><span>10011000</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 96けた</span></div>
-      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01001111</span><span>10000011</span><span>10110010</span><span>01110000</span><span style="font-family:var(--sans);font-size:28px;color:var(--sub);letter-spacing:0">ここまで 128けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01010001</span><span>00011011</span><span>10011110</span><span>10010111</span><span style="font-family:var(--sans);font-size:26px;color:var(--sub);letter-spacing:0;white-space:nowrap">ここまで 32けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>10110101</span><span>00000101</span><span>10010111</span><span>11000000</span><span style="font-family:var(--sans);font-size:26px;color:var(--sub);letter-spacing:0;white-space:nowrap">ここまで 64けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01001000</span><span>01100011</span><span>01100111</span><span>10011000</span><span style="font-family:var(--sans);font-size:26px;color:var(--sub);letter-spacing:0;white-space:nowrap">ここまで 96けた</span></div>
+      <div class="f" style="display:grid;grid-template-columns:repeat(4,1fr) 230px;align-items:center"><span>01001111</span><span>10000011</span><span>10110010</span><span>01110000</span><span style="font-family:var(--sans);font-size:26px;color:var(--sub);letter-spacing:0;white-space:nowrap">ここまで 128けた</span></div>
     </div>
     <p class="f">1けたごとに、0 か 1 の <b>2通り</b>。それが 128 けたあるので、</p>
     <div class="eq f">2 × 2 × 2 × … × 2（128 回掛ける）＝ <b class="r">2<sup>128</sup></b> 通り</div>
@@ -416,9 +416,10 @@ ol.ex table.inv{width:auto;justify-self:start} ol.ex table.inv td{min-width:64px
     <p>AES のように、どの並びも鍵になる方式なら、128ビットの鍵は <b>2<sup>128</sup> 通り</b>。10進法で書くと、</p>
     <div class="box note f" style="font-family:var(--math);font-size:44px;text-align:center;letter-spacing:.02em">340,282,366,920,938,463,463,374,607,431,768,211,456</div>
     <p class="center f">鍵の数は39けたの数　≈　<b class="r" style="font-size:52px">3.4 × 10<sup>38</sup></b></p>
-    <div class="box def f"><span class="t">NIST の定義</span><br>強さが <span class="m">S</span> ビットなら、破るのに<b>おおよそ 2<sup><span class="m">S</span></sup> 回</b>の基本的な計算が要ると見込まれる。</div>
-    <div class="box why f"><span class="t">大きさのたとえ</span><br>仮に1秒に1兆回（10<sup>12</sup>回）計算できても、2<sup>128</sup> 回を終えるには約 1.08 × 10<sup>19</sup> 年。</div>
-    <p class="src">出典：NIST SP 800-133 Rev. 2（CSRC 用語集 "security strength"）、FIPS 180-4。速さは説明のための仮の値（作成者の計算）。</p>
+    <div class="box def f"><span class="t">NIST の定義</span><br>強さが <span class="m">S</span> ビットなら、破るのに<b>おおよそ 2<sup><span class="m">S</span></sup> 回</b>の基本的な計算が要ると見込まれる。
+      <div class="small" style="margin-top:8px;line-height:1.55"><b class="r">注：強さと鍵の長さは別のものです。</b>全部の鍵を試すより速い「近道」がある方式では、強さは鍵の長さより小さくなります。<br>同じ 128ビットの強さでも、鍵の長さは AES 128ビット、楕円曲線 256ビット〜、RSA 3072ビット。</div></div>
+    <div class="box why f"><span class="t" style="margin:0 16px 0 0">大きさのたとえ</span>仮に1秒に1兆回（10<sup>12</sup>回）計算できても、2<sup>128</sup> 回を終えるには約 1.08 × 10<sup>19</sup> 年。</div>
+    <p class="src">出典：NIST SP 800-133 Rev. 2（CSRC 用語集 "security strength"）、SP 800-57 Part 1 Rev. 5（表2）、FIPS 180-4。速さは説明のための仮の値（作成者の計算）。</p>
   </div>
   <aside class="notes">3分。「指数のおかげで、この巨大な数を 128 という小さな数で言える」。</aside>
 </section>
