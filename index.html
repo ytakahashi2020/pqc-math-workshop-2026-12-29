@@ -241,7 +241,7 @@ ol.ex.pq .x{font-size:32px}
 
 <!-- ===================== 第1章 ===================== -->
 <section class="slide chap" data-ch="1">
-  <div class="bar"></div><div class="no">CHAPTER 1</div><h1>指数とビット</h1><div class="time">19:10〜19:30　｜　練習 1-1〜1-6</div>
+  <div class="bar"></div><div class="no">CHAPTER 1</div><h1>指数とビット</h1><div class="time">19:10〜19:30　｜　練習 1-1〜1-7</div>
   <div class="goal">この章のねらい：2<sup>128</sup> を「2 を 128 回掛けた数」と読み、<br>1ビット増えると2倍、という感覚をつかむ。</div>
   <aside class="notes">ここから20分。</aside>
 </section>
@@ -419,7 +419,7 @@ ol.ex.pq .x{font-size:32px}
 
 <!-- ===================== 第2章 ===================== -->
 <section class="slide chap" data-ch="2">
-  <div class="bar"></div><div class="no">CHAPTER 2</div><h1>割った余り（mod）</h1><div class="time">19:30〜19:55　｜　練習 2-1〜2-7</div>
+  <div class="bar"></div><div class="no">CHAPTER 2</div><h1>割った余り（mod）</h1><div class="time">19:30〜19:55　｜　練習 2-1〜2-5</div>
   <div class="goal">この章のねらい：謎1「mod <span class="m">q</span>」を読めるようにする。<br>余りの世界の足し算・引き算・掛け算と、「先に余りを取ってよい」理由。</div>
   <aside class="notes">ここから25分。</aside>
 </section>
@@ -602,31 +602,6 @@ ol.ex.pq .x{font-size:32px}
 <section class="slide practice" data-ch="2">
   <h2>答え合わせ 2-5　掛け算</h2>
   <div class="body"><ol class="ex pq"><li><span class="id">2-5</span><span class="lv l2">標準</span><span>(13 × 17) mod 12 を、先に余りを取る方法で求めてください。</span><span class="a f">答え：5（13→1、17→5、1×5＝5。221 mod 12 も 5）</span><span class="x f">掛け算でも、先に余りを取ってから掛けてよい。数が小さいまま計算できます。</span></li></ol></div>
-  <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
-</section>
-
-<section class="slide" data-ch="2">
-  <h2>2.7　コンピュータと暗号の中の「余り」</h2>
-  <div class="body">
-    <div class="box ex f"><span class="t">8ビット</span><br>0〜255 しか入らない。255 ＋ 1 ＝ 256 は、上のけたを捨てて <b>0</b>。＝ 256 で割った余り。</div>
-    <div class="box ex f"><span class="t">SHA-256</span><br>ハッシュ関数 SHA-256 は、データを 32 ビットずつの数に区切って計算する。だから足し算は、8ビットのときと同じく上のけたを捨てる＝2<sup>32</sup> で割った余りで行う。<br><span style="font-size:.8em;color:#666">（FIPS 180-4 は、SHA-256 の計算のしかたを定めた NIST の標準の文書。覚える必要はなく、出典として書いています）</span></div>
-    <div class="box pt f"><span class="t">ML-KEM</span><br>足し算・掛け算を 3329 で割った余りで行う。数が大きくなっても、答えはいつも 0〜3328 に戻る。<br><span class="small">（3328 は 12ビットに収まる：2<sup>12</sup> ＝ 4096）</span></div>
-    <p class="src">出典：NIST FIPS 180-4、FIPS 203（2.3節・4.3節・Algorithm 12）。</p>
-  </div>
-  <aside class="notes">2分。</aside>
-</section>
-
-<section class="slide practice" data-ch="2">
-  <h2>練習 2-6・2-7　コンピュータの中の余り</h2>
-  <div class="body">
-    <div class="exhead" style="margin-bottom:24px"><span class="small">いま学んだことを、すぐに使ってみましょう。解けたら、チャットに答えを書いてみてください。</span><span class="timer" data-min="3">3:00</span></div>
-    <ol class="ex pq"><li><span class="id">2-6</span><span class="lv l3">発展★</span><span>8ビットの数（0〜255）で 200 ＋ 100 を計算すると、結果はいくつになりますか（mod 256）。</span></li><li><span class="id">2-7</span><span class="lv l3">発展★</span><span>3329 を法として、3328 ＋ 5 はいくつですか。</span></li></ol>
-  </div>
-  <aside class="notes">T でタイマー（3分）。早く終わった人が多ければ次へ。</aside>
-</section>
-<section class="slide practice" data-ch="2">
-  <h2>答え合わせ 2-6・2-7　コンピュータの中の余り</h2>
-  <div class="body"><ol class="ex pq"><li><span class="id">2-6</span><span class="lv l3">発展★</span><span>8ビットの数（0〜255）で 200 ＋ 100 を計算すると、結果はいくつになりますか（mod 256）。</span><span class="a f">答え：44</span><span class="x f">300 ＝ 256 ＋ 44。8ビットに入りきらない上のけたを捨てる＝ 256 で割った余り。</span></li><li><span class="id">2-7</span><span class="lv l3">発展★</span><span>3329 を法として、3328 ＋ 5 はいくつですか。</span><span class="a f">答え：4</span><span class="x f">3333 ＝ 3329 ＋ 4。余りはいつも 0〜3328 の範囲に戻ります。</span></li></ol></div>
   <aside class="notes">答え → 解説の順に出す。参加者に先に答えを言ってもらうとよい。</aside>
 </section>
 
